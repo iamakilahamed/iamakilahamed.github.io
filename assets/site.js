@@ -603,7 +603,9 @@ addEventListener('keydown',e=>{
   if((e.key==='d'||e.key==='D') && !e.ctrlKey && !e.metaKey && !e.altKey){setDebug(!debugOn);return}
   if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();navigate(1)}
   else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();navigate(-1)}
-  else if(e.key==='Enter' && e.target===document.body){confirmAction()}
+  // Enter opens the selected project when focus is on the page or on a project row
+  // (closing a project hands focus back to its row, so the row has to count too)
+  else if(e.key==='Enter' && (e.target===document.body || e.target.matches('tr.row'))){e.preventDefault();confirmAction()}
 });
 
 /* ================= gamepad ================= */
