@@ -536,7 +536,10 @@
   /* 4. Repaint sweep: the new colours are revealed top-down behind a scan line (View Transitions) */
   .sweep{position:fixed;left:0;right:0;top:0;height:56px;pointer-events:none;z-index:90;display:none;view-transition-name:sweep;
     background:linear-gradient(var(--pen),var(--pen)) bottom/100% 2px no-repeat,linear-gradient(transparent,color-mix(in srgb,var(--pen) 20%,transparent))}
-  .sweep.on{display:block}
+  /* Shown only while a view transition is running. The browser stops matching :active-view-transition in the
+     same frame the transition hands back to the live page, so the real line can never flash at the top
+     afterwards (hiding it from JS when the transition finishes was one frame too late). */
+  :root:active-view-transition .sweep.on{display:block}
   :root.sweeping::view-transition-old(root),:root.sweeping::view-transition-new(root){animation:none;mix-blend-mode:normal}
   :root.sweeping::view-transition-group(sweep),:root.sweeping::view-transition-new(sweep){animation:none}
 

@@ -170,7 +170,9 @@ function repaint(apply){
   vt.ready.then(()=>{
     const o={duration:640,easing:'cubic-bezier(.55,0,.25,1)'};
     root.animate({clipPath:['inset(0 0 100% 0)','inset(0 0 0 0)']},{...o,pseudoElement:'::view-transition-new(root)'});
-    root.animate({transform:['translateY(-56px)',`translateY(${innerHeight}px)`]},{...o,pseudoElement:'::view-transition-group(sweep)'});
+    // The line is drawn by animating its transition group from above the screen to below it, and it stays
+    // below (fill). CSS only shows the real element during the transition (see .sweep), so nothing flickers.
+    root.animate({transform:['translateY(-56px)',`translateY(${innerHeight+56}px)`]},{...o,fill:'forwards',pseudoElement:'::view-transition-group(sweep)'});
   }).catch(()=>{});
   vt.finished.finally(()=>{ sweepEl.classList.remove('on'); root.classList.remove('sweeping'); repainting=false; });
 }
