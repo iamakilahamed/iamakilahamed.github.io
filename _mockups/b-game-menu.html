@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup B — Game Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Silkscreen&family=Archivo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#10261f;--bg2:#163329;--cream:#efe5cf;--dim:#8fa597;--hot:#ff6a2b;--line:rgba(239,229,207,.16);
+    --disp:"Anton",Impact,sans-serif;--px:"Silkscreen",monospace;--body:"Archivo",system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--cream);font-family:var(--body);overflow:hidden;
+    background-image:radial-gradient(circle at 1px 1px,rgba(239,229,207,.07) 1px,transparent 0);background-size:22px 22px}
+  a{color:inherit}
+  .px{font-family:var(--px);font-size:13px;letter-spacing:.04em}
+  .screen{position:absolute;inset:0;display:none;padding:48px 56px}
+  .screen.on{display:flex;flex-direction:column;animation:in .25s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+
+  /* HUD */
+  .hud{position:fixed;left:0;right:0;bottom:0;display:flex;gap:28px;padding:14px 56px;border-top:1px solid var(--line);background:var(--bg);z-index:5}
+  .hud kbd{font-family:var(--px);font-size:11px;border:1px solid var(--cream);padding:1px 6px;margin-right:6px}
+  .hud .r{margin-left:auto;color:var(--dim)}
+  .crumb{color:var(--hot);margin-bottom:24px}
+
+  /* TITLE */
+  #title{justify-content:center;align-items:flex-start}
+  #title h1{font-family:var(--disp);font-size:clamp(80px,16vw,220px);line-height:.85;text-transform:uppercase;letter-spacing:-.01em}
+  #title h1 span{color:var(--hot)}
+  #title .sub{margin-top:22px;font-size:16px}
+  #title .press{margin-top:64px;font-family:var(--px);font-size:18px;animation:blink 1.1s steps(2) infinite;cursor:pointer}
+  @keyframes blink{50%{opacity:0}}
+  #title .skip{position:absolute;top:28px;right:56px;font-family:var(--px);font-size:11px;color:var(--dim)}
+  .ver{position:absolute;bottom:70px;right:56px;color:var(--dim)}
+
+  /* MAIN MENU */
+  #menu{flex-direction:row!important;gap:80px;align-items:center}
+  .list{list-style:none}
+  .list li{font-family:var(--disp);font-size:clamp(40px,6vw,76px);line-height:1.05;text-transform:uppercase;color:var(--dim);cursor:pointer;position:relative;padding-left:56px;transition:color .1s}
+  .list li.sel{color:var(--cream)}
+  .list li.sel::before{content:"▶";position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:.4em;color:var(--hot);animation:nudge .6s ease-in-out infinite alternate}
+  @keyframes nudge{to{left:8px}}
+  .desc{max-width:380px;border-left:2px solid var(--hot);padding-left:22px}
+  .desc .px{color:var(--hot);margin-bottom:10px;display:block}
+  .desc p{font-size:18px;line-height:1.5}
+
+  /* LEVEL SELECT */
+  #levels .body{display:grid;grid-template-columns:1fr 420px;gap:40px;flex:1;min-height:0}
+  .worlds{overflow:auto;padding-right:8px;padding-bottom:70px}
+  .world{margin-bottom:26px}
+  .world h3{font-family:var(--px);font-size:12px;color:var(--dim);margin-bottom:10px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .tile{aspect-ratio:4/3;background:var(--bg2) center/cover;border:2px solid var(--line);cursor:pointer;position:relative;display:flex;align-items:flex-end;padding:10px;filter:grayscale(.85) brightness(.7);transition:filter .12s,border-color .12s,transform .12s}
+  .tile b{font-family:var(--px);font-size:11px;background:var(--bg);padding:3px 6px;font-weight:400}
+  .tile .no{position:absolute;top:8px;left:10px;font-family:var(--disp);font-size:28px;text-shadow:0 2px 0 var(--bg)}
+  .tile.sel{filter:none;border-color:var(--hot);transform:translateY(-3px);box-shadow:0 6px 0 var(--hot)}
+  .tile.locked{background:repeating-linear-gradient(45deg,var(--bg2) 0 10px,#1b3b30 10px 20px)}
+  .medal{position:absolute;top:8px;right:8px;background:var(--hot);color:var(--bg);font-family:var(--px);font-size:10px;padding:2px 6px}
+  .card{border:2px solid var(--cream);background:var(--bg);display:flex;flex-direction:column;margin-bottom:70px;overflow:auto}
+  .card .shot{aspect-ratio:16/9;background:#000 center/cover;border-bottom:2px solid var(--cream);flex-shrink:0}
+  .card .in{padding:20px 22px}
+  .card h2{font-family:var(--disp);font-size:44px;text-transform:uppercase;line-height:1}
+  .card .tagline{color:var(--dim);margin:6px 0 16px}
+  .stats{display:grid;grid-template-columns:90px 1fr;row-gap:6px;font-size:14px;margin-bottom:16px}
+  .stats span{font-family:var(--px);font-size:11px;color:var(--dim);padding-top:2px}
+  .abil{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+  .abil li{font-family:var(--px);font-size:10.5px;border:1px solid var(--hot);color:var(--hot);padding:3px 7px}
+  .card .go{margin-top:18px;font-family:var(--px);font-size:12px}
+
+  /* QUEST LOG */
+  #quests .q{display:grid;grid-template-columns:130px 1fr auto;gap:28px;padding:18px 0;border-bottom:1px solid var(--line);cursor:pointer;color:var(--dim);max-width:1000px}
+  #quests .q.sel{color:var(--cream)}
+  #quests .q.sel h4{color:var(--hot)}
+  #quests h4{font-family:var(--disp);font-size:30px;text-transform:uppercase;font-weight:400;line-height:1.05}
+  #quests .st{font-family:var(--px);font-size:11px;padding-top:8px}
+  #quests .st.act{color:var(--hot)}
+
+  /* PROFILE */
+  #profile .body{display:grid;grid-template-columns:1fr 1fr;gap:56px;max-width:1100px}
+  #profile h2{font-family:var(--disp);font-size:72px;text-transform:uppercase;line-height:.95}
+  #profile .cls{color:var(--hot);margin:10px 0 22px}
+  #profile p{font-size:18px;line-height:1.55;max-width:46ch}
+  .loadout h3{font-family:var(--px);font-size:12px;color:var(--dim);margin:0 0 10px}
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px}
+  .slot{border:2px solid var(--line);padding:12px 14px}
+  .slot b{display:block;font-family:var(--disp);font-size:22px;font-weight:400;text-transform:uppercase}
+  .slot small{color:var(--dim);font-size:13px}
+
+  /* CONTACT */
+  #contact{justify-content:center}
+  #contact h2{font-family:var(--disp);font-size:clamp(56px,9vw,130px);text-transform:uppercase;line-height:.9}
+  #contact h2 a{color:var(--hot);text-decoration:none}
+  #contact .links{display:flex;gap:28px;margin-top:36px}
+
+  .stamp{position:fixed;right:18px;top:18px;font-family:var(--px);font-size:10px;background:var(--hot);color:var(--bg);padding:5px 9px;z-index:9}
+  @media (max-width:860px){
+    body{overflow:auto}.screen{position:static;padding:28px 22px 90px}.screen.on{display:block}
+    #menu .desc{display:none}#levels .body,#profile .body{grid-template-columns:1fr}#quests .q{grid-template-columns:1fr}
+    .hud{padding:12px 22px;gap:14px}.hud .r{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="stamp">MOCKUP B · GAME MENU</div>
+
+<!-- TITLE -->
+<section class="screen on" id="title">
+  <a class="skip" href="../attachments/Resume.pdf">Skip intro → plain résumé (PDF)</a>
+  <h1>Akil<br>Ahamed<span>.</span></h1>
+  <p class="sub px">Technical game designer · Unreal · Singapore</p>
+  <p class="press" data-go="menu">▶ Press Enter</p>
+  <p class="ver px">v3.0 · build 2026.12</p>
+</section>
+
+<!-- MAIN MENU -->
+<section class="screen" id="menu">
+  <ul class="list nav-v">
+    <li class="opt" data-go="levels" data-d="Six projects across industry, university and personal R&amp;D. Hover a level to see role, engine and what I built.">Level select</li>
+    <li class="opt" data-go="quests" data-d="Work history and education, written as a quest log. Résumé PDF included.">Quest log</li>
+    <li class="opt" data-go="profile" data-d="Who I am, how I work, and the tools I carry.">Player profile</li>
+    <li class="opt" data-go="contact" data-d="Hiring for design or gameplay roles? Start here.">Contact</li>
+  </ul>
+  <div class="desc"><span class="px">Description</span><p id="mdesc"></p></div>
+</section>
+
+<!-- LEVEL SELECT -->
+<section class="screen" id="levels">
+  <p class="crumb px">Main menu / Level select</p>
+  <div class="body">
+    <div class="worlds">
+      <div class="world"><h3>World 1 — Industry</h3><div class="tiles nav-g">
+        <div class="tile opt locked" data-p="ac"><span class="no">1-1</span><span class="medal">NDA</span><b>Assassin's Creed</b></div>
+      </div></div>
+      <div class="world"><h3>World 2 — Student games</h3><div class="tiles nav-g">
+        <div class="tile opt" data-p="pp" style="background-image:url(../images/PPBanner.png)"><span class="no">2-1</span><span class="medal">★ Best</span><b>Playtime Punchout!</b></div>
+        <div class="tile opt" data-p="www" style="background-image:url(../images/WildWaryWest.png)"><span class="no">2-2</span><b>Wild Wary West</b></div>
+        <div class="tile opt" data-p="thor" style="background-image:url(../images/Thor.jpg)"><span class="no">2-3</span><b>Legend of Thor</b></div>
+      </div></div>
+      <div class="world"><h3>World 3 — R&amp;D</h3><div class="tiles nav-g">
+        <div class="tile opt" data-p="cars" style="background-image:url(../images/LegoCarProjectMain.png)"><span class="no">3-1</span><b>Project: Cars</b></div>
+        <div class="tile opt" data-p="combat" style="background-image:url(../images/ProjectCombatMain.jpg)"><span class="no">3-2</span><b>Project: Combat</b></div>
+      </div></div>
+    </div>
+    <div class="card">
+      <div class="shot" id="cshot"></div>
+      <div class="in">
+        <h2 id="ct"></h2><p class="tagline" id="cl"></p>
+        <div class="stats" id="cs"></div>
+        <ul class="abil" id="ca"></ul>
+        <p class="go">▶ Enter to play level (opens project page)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- QUEST LOG -->
+<section class="screen" id="quests">
+  <p class="crumb px">Main menu / Quest log · <a href="../attachments/Resume.pdf">résumé.pdf ↓</a></p>
+  <div class="nav-v">
+    <div class="q opt"><span class="px">2024 — now</span><div><h4>Research Engineer</h4>National University of Singapore · Game designer on a project-management simulation game</div><span class="st act">ACTIVE</span></div>
+    <div class="q opt"><span class="px">2023 — 2024</span><div><h4>Game Design Intern</h4>Ubisoft Singapore · Upcoming Assassin's Creed title</div><span class="st">COMPLETE</span></div>
+    <div class="q opt"><span class="px">2023</span><div><h4>Game Developer</h4>Alter-Learning · VR anatomy educational game</div><span class="st">COMPLETE</span></div>
+    <div class="q opt"><span class="px">2022</span><div><h4>Unreal / Unity Dev Intern</h4>RadX Group · Metaverse platforms</div><span class="st">COMPLETE</span></div>
+    <div class="q opt"><span class="px">2019 — 2023</span><div><h4>B.Eng. Computer Engineering</h4>NUS · Focus on Interactive Digital Media</div><span class="st">COMPLETE</span></div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section class="screen" id="profile">
+  <p class="crumb px">Main menu / Player profile</p>
+  <div class="body">
+    <div>
+      <h2>Akil<br>Ahamed</h2>
+      <p class="cls px">Class: Technical game designer</p>
+      <p>[Short bio in your own voice. Two or three sentences on what you design and why. We'll write this together.]</p>
+    </div>
+    <div class="loadout">
+      <h3>Primary loadout</h3>
+      <div class="slots">
+        <div class="slot"><b>Unreal Engine</b><small>Blueprints · C++ · replication</small></div>
+        <div class="slot"><b>Unity</b><small>C#</small></div>
+        <div class="slot"><b>GameMaker</b><small>GML</small></div>
+        <div class="slot"><b>Blender · Figma</b><small>Blockout · UX flows</small></div>
+      </div>
+      <h3>Specialties</h3>
+      <div class="slots">
+        <div class="slot"><b>Combat</b><small>Melee, free-flow, bosses</small></div>
+        <div class="slot"><b>Vehicles</b><small>Physics-driven handling</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="screen" id="contact">
+  <p class="crumb px">Main menu / Contact</p>
+  <h2>Player 2<br>has joined?<br><a href="mailto:akilahamed123@gmail.com">Say hello →</a></h2>
+  <div class="links px"><a href="https://github.com/iamakilahamed">GitHub</a><a href="https://iamakilahamed.itch.io">itch.io</a><a href="#">LinkedIn</a></div>
+</section>
+
+<div class="hud px"><span><kbd>↑↓←→</kbd>Select</span><span><kbd>Enter</kbd>Confirm</span><span><kbd>Esc</kbd>Back</span><span class="r">Mouse works too</span></div>
+
+<script>
+const P = {
+  ac:{t:"Assassin's Creed",l:"Upcoming title · Ubisoft Singapore",img:"",s:{Role:"Game Designer",Engine:"Proprietary",Status:"Unreleased · NDA"},a:["Details coming soon"]},
+  pp:{t:"Playtime Punchout!",l:"Multiplayer teddy-bear brawler",img:"../images/PPBanner.png",s:{Role:"Lead Gameplay Prog. / Designer",Engine:"UE4 · Blueprints",Time:"~6 weeks",Award:"Best Project, STePS"},a:["Character select","Movement","Combat","Super abilities","Player physics"]},
+  www:{t:"Wild Wary West",l:"Online asymmetric party game",img:"../images/WildWaryWest.png",s:{Role:"Lead Gameplay Prog. / Designer",Engine:"UE4 · BP, C++",Time:"~10 weeks",Shown:"NUS Open House 2023"},a:["Role allocation","Camera","Combat","Camouflage","Replication"]},
+  thor:{t:"Legend of Thor",l:"2D action platformer",img:"../images/Thor.jpg",s:{Role:"Lead Gameplay Prog. / Designer",Engine:"GameMaker · GML",Time:"~6 weeks"},a:["3 enemy types","4 bosses","Cutscenes","Dialogue"]},
+  cars:{t:"Project: Cars",l:"Physically modelled vehicles",img:"../images/LegoCarProjectMain.png",s:{Role:"Solo",Engine:"UE4 · BP, C++"},a:["Suspension","Slip angles","Physics substepping","FWD/RWD/AWD","Auto/manual gears"]},
+  combat:{t:"Project: Combat",l:"Free-flow melee combat",img:"../images/ProjectCombatMain.jpg",s:{Role:"Solo",Engine:"UE4 · Blueprints"},a:["Free-flow combat","Root motion movement"]}
+};
+let cur='title', idx=0;
+const opts = ()=>[...document.querySelectorAll('#'+cur+' .opt')];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));cur=id;idx=0;sel(0)}
+function sel(i){
+  const o=opts(); if(!o.length) return;
+  idx=(i+o.length)%o.length; o.forEach((e,k)=>e.classList.toggle('sel',k===idx));
+  const e=o[idx];
+  if(cur==='menu') document.getElementById('mdesc').textContent=e.dataset.d;
+  if(cur==='levels'){const p=P[e.dataset.p];
+    document.getElementById('cshot').style.backgroundImage=p.img?`url(${p.img})`:'repeating-linear-gradient(45deg,#163329 0 10px,#1b3b30 10px 20px)';
+    document.getElementById('ct').textContent=p.t;document.getElementById('cl').textContent=p.l;
+    document.getElementById('cs').innerHTML=Object.entries(p.s).map(([k,v])=>`<span>${k}</span><div>${v}</div>`).join('');
+    document.getElementById('ca').innerHTML=p.a.map(x=>`<li>${x}</li>`).join('');
+    e.scrollIntoView({block:'nearest'});
+  }
+}
+function confirm(){
+  if(cur==='title') return show('menu');
+  const e=opts()[idx]; if(e&&e.dataset.go) show(e.dataset.go);
+}
+addEventListener('keydown',ev=>{
+  const k=ev.key;
+  if(k==='Enter'||k===' '){ev.preventDefault();confirm()}
+  else if(k==='Escape'||k==='Backspace'){if(cur!=='title')show(cur==='menu'?'title':'menu')}
+  else if(k==='ArrowDown'||k==='ArrowRight'){ev.preventDefault();sel(idx+1)}
+  else if(k==='ArrowUp'||k==='ArrowLeft'){ev.preventDefault();sel(idx-1)}
+});
+document.querySelector('.press').onclick=()=>show('menu');
+document.querySelectorAll('.opt').forEach(e=>{
+  e.addEventListener('mouseenter',()=>{const o=opts();const i=o.indexOf(e);if(i>=0)sel(i)});
+  e.addEventListener('click',confirm);
+});
+</script>
+</body>
+</html>

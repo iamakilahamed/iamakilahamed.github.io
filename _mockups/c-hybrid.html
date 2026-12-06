@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup C — Design Document + Game Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f2eee4; --paper2:#ebe6da; --ink:#1d1c1a; --soft:#6b665c; --rule:#d9d2c2;
+    --pen:#c8361b; --grid:rgba(29,28,26,.045);
+    --serif:"Newsreader", Georgia, serif; --mono:"IBM Plex Mono", ui-monospace, monospace;
+    --ease:cubic-bezier(.2,.7,.2,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:19px;line-height:1.5;padding-bottom:44px;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:24px 24px}
+  a{color:inherit}
+  ::selection{background:var(--pen);color:var(--paper)}
+  :focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+  .mono{font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+  kbd{font-family:var(--mono);font-size:10.5px;border:1px solid currentColor;border-bottom-width:2px;padding:0 5px;border-radius:2px}
+
+  /* ---------- document header + ruler ---------- */
+  .dochead{border-bottom:1.5px solid var(--ink);display:grid;grid-template-columns:1.4fr 1fr 1fr 1.1fr;font-family:var(--mono);font-size:12px}
+  .dochead > div{padding:14px 16px;border-right:1px solid var(--rule)}
+  .dochead > div:last-child{border-right:0}
+  .dochead span{display:block;color:var(--soft);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+  .dochead nav a{margin-right:14px;text-decoration:none;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
+  .dochead nav a:hover{border-color:var(--pen);color:var(--pen)}
+  .ruler{height:10px;border-bottom:1px solid var(--rule);
+    background:repeating-linear-gradient(90deg,var(--soft) 0 1px,transparent 1px 8px) bottom/100% 4px no-repeat,
+               repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 80px) bottom/100% 9px no-repeat;opacity:.5}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3d8a4f;margin-right:6px;box-shadow:0 0 0 3px rgba(61,138,79,.18)}
+
+  /* ---------- title ---------- */
+  .title{display:grid;grid-template-columns:1fr 320px;gap:56px;padding:76px 0 60px;border-bottom:1px solid var(--rule)}
+  .title h1{font-size:clamp(52px,7.4vw,104px);line-height:.94;font-weight:400;letter-spacing:-.022em}
+  .title h1 em{color:var(--pen)}
+  .title p.lede{margin-top:28px;max-width:38ch;font-size:23px;line-height:1.4}
+  .note{font-family:var(--mono);font-size:12.5px;color:var(--pen);line-height:1.5;padding-left:14px;border-left:1.5px solid var(--pen)}
+  .credits{align-self:end}
+  .credits li{list-style:none;display:grid;grid-template-columns:1fr auto;gap:12px;border-bottom:1px dashed var(--rule);padding:10px 0;font-size:16px;align-items:center}
+  .credits li b{font-weight:600}
+  .credits li i{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--soft);white-space:nowrap}
+  .medal{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:var(--pen);color:var(--paper);padding:2px 7px 2px 6px;clip-path:polygon(0 0,100% 0,100% 100%,6px 100%,0 calc(100% - 6px))}
+  .medal.ink{background:var(--ink)}
+  .medal.line{background:none;color:var(--pen);outline:1px solid var(--pen);outline-offset:-1px;clip-path:none}
+
+  section{padding:68px 0;border-bottom:1px solid var(--rule)}
+  .sechead{display:flex;align-items:baseline;gap:18px;margin-bottom:32px}
+  .sechead .num{font-family:var(--mono);font-size:13px;color:var(--pen)}
+  .sechead h2{font-size:40px;font-weight:400;letter-spacing:-.01em}
+  .sechead .mono{margin-left:auto;color:var(--soft)}
+
+  /* ---------- case files (keyboard selectable) ---------- */
+  table.index{width:100%;border-collapse:collapse}
+  .index th{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:400;text-align:left;padding:8px 10px;border-bottom:1.5px solid var(--ink)}
+  .index td{padding:18px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+  .index tr.row{cursor:pointer;position:relative}
+  .index tr.row td{transition:background .18s var(--ease)}
+  .index tr.row.sel td{background:rgba(200,54,27,.065)}
+  .index tr.row.sel .t{color:var(--pen)}
+  .index .n{font-family:var(--mono);font-size:12px;color:var(--soft);width:64px;white-space:nowrap}
+  .index .n::before{content:"▶";display:inline-block;width:14px;color:var(--pen);opacity:0;transform:translateX(-6px);transition:opacity .18s var(--ease),transform .18s var(--ease)}
+  .index tr.sel .n::before{opacity:1;transform:none}
+  .index .t{font-size:26px;line-height:1.1;transition:color .18s var(--ease)}
+  .index .t small{display:block;font-size:15px;color:var(--soft);margin-top:4px;font-style:italic}
+  .index .m{font-family:var(--mono);font-size:12px;line-height:1.6}
+  .index td:last-child{text-align:right}
+  .index .grp td{text-align:left}
+  .grp td{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding-top:34px;border-bottom:0}
+  .grp td span{color:var(--soft);margin-left:10px}
+  .redact{background:var(--ink);color:var(--ink);user-select:none;padding:0 4px}
+  tr.locked .t{color:var(--soft)}
+  #peek{position:fixed;width:280px;aspect-ratio:16/10;pointer-events:none;opacity:0;transform:scale(.96) rotate(-1deg);transition:opacity .15s,transform .2s var(--ease);border:1.5px solid var(--ink);background:#bbb center/cover;box-shadow:6px 6px 0 var(--ink);z-index:9}
+  #peek.on{opacity:1;transform:none}
+  .hint{margin-top:18px;font-family:var(--mono);font-size:11.5px;color:var(--soft)}
+
+  /* ---------- case file drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(29,28,26,.35);opacity:0;pointer-events:none;transition:opacity .25s var(--ease);z-index:20}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--paper);border-left:1.5px solid var(--ink);z-index:21;
+    transform:translateX(102%);transition:transform .38s var(--ease);overflow:auto;
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+  body.open .scrim{opacity:1;pointer-events:auto}
+  body.open .drawer{transform:none}
+  .dr-top{display:flex;justify-content:space-between;align-items:center;padding:14px 28px;border-bottom:1.5px solid var(--ink);font-family:var(--mono);font-size:11.5px;position:sticky;top:0;background:var(--paper);z-index:1}
+  .dr-top button{font:inherit;background:none;border:0;cursor:pointer}
+  .dr-body{padding:32px 28px 60px}
+  .dr-shot{aspect-ratio:16/9;border:1.5px solid var(--ink);background:#222 center/cover;position:relative;margin-bottom:28px}
+  .dr-shot .play{position:absolute;left:14px;bottom:14px;font-family:var(--mono);font-size:11px;background:var(--paper);padding:5px 9px;border:1px solid var(--ink)}
+  .dr-shot.locked{background:repeating-linear-gradient(45deg,var(--paper2) 0 10px,var(--paper) 10px 20px)}
+  .dr-body h3{font-size:52px;font-weight:400;line-height:1;letter-spacing:-.015em}
+  .dr-body .tag{color:var(--soft);font-style:italic;margin:8px 0 22px}
+  .spec{font-family:var(--mono);font-size:12.5px;border:1.5px solid var(--ink);display:grid;grid-template-columns:1fr 1fr;margin-bottom:26px}
+  .spec div{display:grid;grid-template-columns:78px 1fr;border-bottom:1px solid var(--rule);border-right:1px solid var(--rule)}
+  .spec div:nth-child(2n){border-right:0}
+  .spec span{padding:8px 10px;color:var(--soft)}
+  .spec b{padding:8px 10px;font-weight:500}
+  .dr-body h4{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--pen);margin:26px 0 10px}
+  .abil{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+  .abil li{font-family:var(--mono);font-size:11.5px;border:1px solid var(--ink);padding:4px 9px;background:var(--paper)}
+  .abil li::before{content:"+ ";color:var(--pen)}
+  .ph{color:var(--soft)}
+
+  /* ---------- tune it ---------- */
+  .tune{display:grid;grid-template-columns:330px 1fr;gap:40px;align-items:start}
+  .tune p{max-width:40ch}
+  .ctl{margin-top:26px;font-family:var(--mono);font-size:12px}
+  .ctl label{display:grid;grid-template-columns:1fr auto;margin-bottom:6px}
+  .ctl output{color:var(--pen)}
+  .ctl input[type=range]{width:100%;margin-bottom:18px;accent-color:var(--pen)}
+  .seg{display:flex;border:1.5px solid var(--ink);width:max-content;margin-bottom:22px}
+  .seg button{font-family:var(--mono);font-size:12px;background:none;border:0;padding:8px 14px;cursor:pointer;border-right:1px solid var(--ink);transition:background .15s,color .15s}
+  .seg button:last-child{border-right:0}
+  .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .stage{border:1.5px solid var(--ink);background:var(--paper2);position:relative;height:380px;cursor:crosshair}
+  .stage canvas{width:100%;height:100%;display:block}
+  .stage .read{position:absolute;left:10px;top:8px;font-family:var(--mono);font-size:11px;color:var(--soft);pointer-events:none;line-height:1.6}
+  .stage .cap{position:absolute;right:10px;bottom:8px;font-family:var(--mono);font-size:11px;color:var(--soft);pointer-events:none}
+
+  /* ---------- loadout ---------- */
+  .load{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.5px solid var(--ink)}
+  .slot{padding:18px 18px 20px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);position:relative;transition:background .18s var(--ease)}
+  .slot:nth-child(4n){border-right:0}
+  .slot:nth-last-child(-n+4){border-bottom:0}
+  .slot:hover{background:rgba(200,54,27,.05)}
+  .slot .k{font-family:var(--mono);font-size:10.5px;color:var(--soft);letter-spacing:.08em;text-transform:uppercase}
+  .slot b{display:block;font-size:24px;font-weight:400;margin:6px 0 2px}
+  .slot small{font-family:var(--mono);font-size:11.5px;color:var(--soft)}
+  .slot.spec-s b{color:var(--pen)}
+
+  /* ---------- revision history ---------- */
+  .rev li{list-style:none;display:grid;grid-template-columns:150px 1fr auto;gap:24px;padding:16px 0;border-bottom:1px solid var(--rule)}
+  .rev .d{font-family:var(--mono);font-size:12px;color:var(--soft);padding-top:5px}
+  .rev b{font-weight:600;font-size:21px}
+  .rev em{display:block;color:var(--soft)}
+  .rev .k{padding-top:6px}
+
+  footer{padding:72px 0 40px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+  footer h2{font-size:clamp(40px,6vw,80px);font-weight:400;line-height:1}
+  footer h2 a{text-decoration:none;background:linear-gradient(var(--pen),var(--pen)) 0 100%/100% 2px no-repeat;transition:background-size .3s var(--ease)}
+  footer h2 a:hover{background-size:100% 100%;color:var(--paper)}
+  footer .mono a{display:block;margin-top:6px}
+
+  /* ---------- HUD ---------- */
+  .hud{position:fixed;left:0;right:0;bottom:0;height:36px;display:flex;align-items:center;gap:22px;padding:0 20px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:11px;z-index:15}
+  .hud .sp{margin-left:auto;color:#a8a294}
+  .hud #sec{color:#e7a08f}
+
+  /* ---------- console ---------- */
+  .con{position:fixed;left:0;right:0;top:0;height:46vh;background:#1d1c1a;color:#e9e3d4;font-family:var(--mono);font-size:13px;z-index:30;
+    transform:translateY(-101%);transition:transform .28s var(--ease);display:flex;flex-direction:column;border-bottom:2px solid var(--pen)}
+  body.con-open .con{transform:none}
+  .con-log{flex:1;overflow:auto;padding:16px 20px;white-space:pre-wrap;line-height:1.55}
+  .con-log .c{color:#a8a294}.con-log .e{color:#ff8b73}.con-log .ok{color:#9fd39f}
+  .con form{display:flex;border-top:1px solid #3a3833;padding:10px 20px}
+  .con form span{color:var(--pen);margin-right:8px}
+  .con input{flex:1;background:none;border:0;color:inherit;font:inherit;outline:none}
+
+  .stamp{position:fixed;right:18px;top:18px;font-family:var(--mono);font-size:10.5px;background:var(--ink);color:var(--paper);padding:6px 10px;letter-spacing:.06em;z-index:14}
+
+  @media (max-width:900px){
+    .dochead{grid-template-columns:1fr 1fr}.title,.tune{grid-template-columns:1fr}
+    .rev li{grid-template-columns:1fr}.index .m{display:none}.load{grid-template-columns:1fr 1fr}
+    .slot:nth-child(4n){border-right:1px solid var(--rule)}.slot:nth-child(2n){border-right:0}
+    .hud .opt{display:none}.spec{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="dochead">
+    <div><span>Document</span><b>Akil Ahamed</b> — Technical Game Designer</div>
+    <div><span>Revision</span>3.0 · 05 Dec 2026</div>
+    <div><span>Status</span><i class="dot"></i>Open to roles · Singapore</div>
+    <div><span>Contents</span><nav><a href="#work">Work</a><a href="#tune">Tune</a><a href="#rev">History</a><a href="#contact">Contact</a></nav></div>
+  </header>
+  <div class="ruler"></div>
+
+  <div class="title">
+    <div>
+      <h1>I build the systems,<br>then <em>tune them</em><br>until they feel right.</h1>
+      <p class="lede">Technical game designer. I design gameplay systems, build them in Unreal with Blueprints and C++, and keep iterating until the feel is right.</p>
+    </div>
+    <div class="credits">
+      <p class="note" style="margin-bottom:18px">↓ credits, most recent first</p>
+      <ul>
+        <li><b>Research Engineer, NUS</b><i>2024 –</i></li>
+        <li><b>Game Design Intern, Ubisoft</b><span class="medal ink">AC · NDA</span></li>
+        <li><b>Playtime Punchout!</b><span class="medal">★ Best project</span></li>
+        <li><b>Wild Wary West</b><span class="medal line">Open House '23</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== CASE FILES ===== -->
+  <section id="work" data-sec="§1 Case files">
+    <div class="sechead"><span class="num">§1</span><h2>Case files</h2><span class="mono">6 entries · 3 worlds</span></div>
+    <table class="index">
+      <thead><tr><th>No.</th><th>Title</th><th>Role</th><th>Engine / Lang</th><th></th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="5">World 1 — Industry<span>1 entry</span></td></tr>
+        <tr class="row locked" data-p="ac" data-img="../images/UbisoftLogo.png" tabindex="-1"><td class="n">1-1</td><td class="t">Assassin's Creed <span class="redact">Codename</span><small>Ubisoft Singapore</small></td><td class="m">Game Designer</td><td class="m">Proprietary</td><td><span class="medal ink">🔒 NDA</span></td></tr>
+        <tr class="grp"><td colspan="5">World 2 — Student games<span>3 entries</span></td></tr>
+        <tr class="row" data-p="pp" data-img="../images/PPBanner.png" tabindex="-1"><td class="n">2-1</td><td class="t">Playtime Punchout!<small>Multiplayer brawler with teddy bears</small></td><td class="m">Lead Gameplay<br>Programmer / Designer</td><td class="m">UE4 · Blueprints</td><td><span class="medal">★ Best project</span></td></tr>
+        <tr class="row" data-p="www" data-img="../images/WildWaryWest.png" tabindex="-1"><td class="n">2-2</td><td class="t">Wild Wary West<small>Online asymmetric party game</small></td><td class="m">Lead Gameplay<br>Programmer / Designer</td><td class="m">UE4 · BP, C++</td><td><span class="medal line">Open House</span></td></tr>
+        <tr class="row" data-p="thor" data-img="../images/Thor.jpg" tabindex="-1"><td class="n">2-3</td><td class="t">The Legend of Thor<small>2D action platformer, 4 bosses</small></td><td class="m">Lead Gameplay<br>Programmer / Designer</td><td class="m">GameMaker · GML</td><td></td></tr>
+        <tr class="grp"><td colspan="5">World 3 — R&amp;D<span>2 entries</span></td></tr>
+        <tr class="row" data-p="cars" data-img="../images/LegoCarProjectMain.png" tabindex="-1"><td class="n">3-1</td><td class="t">Project: Cars<small>Physically modelled vehicle controller</small></td><td class="m">Solo</td><td class="m">UE4 · BP, C++</td><td></td></tr>
+        <tr class="row" data-p="combat" data-img="../images/ProjectCombatMain.jpg" tabindex="-1"><td class="n">3-2</td><td class="t">Project: Combat<small>Free-flow melee combat</small></td><td class="m">Solo</td><td class="m">UE4 · Blueprints</td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="hint"><kbd>↑</kbd> <kbd>↓</kbd> to select · <kbd>Enter</kbd> to open · <kbd>Esc</kbd> to close · or just click</p>
+  </section>
+
+  <!-- ===== TUNE IT ===== -->
+  <section id="tune" data-sec="§2 Tune it">
+    <div class="sechead"><span class="num">§2</span><h2>Tune it yourself</h2><span class="mono">from project: cars · chase camera</span></div>
+    <div class="tune">
+      <div>
+        <p>The chase camera from Project: Cars follows the car with positional lag, capped by a maximum distance. Cockpit view has no lag. Move your cursor over the stage, then adjust the values.</p>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Camera mode">
+            <button data-m="chase" aria-pressed="true">Chase view</button>
+            <button data-m="cockpit" aria-pressed="false">Cockpit view</button>
+          </div>
+          <label for="lag">Camera lag speed <output id="lagv">6.0</output></label>
+          <input id="lag" type="range" min="1" max="20" step="0.5" value="6">
+          <label for="maxd">Max lag distance <output id="maxdv">90 px</output></label>
+          <input id="maxd" type="range" min="10" max="200" step="5" value="90">
+        </div>
+        <p class="note">Small, real, and from my own work. No particle backgrounds.</p>
+      </div>
+      <div class="stage" id="stage">
+        <canvas id="cv"></canvas>
+        <div class="read" id="read"></div>
+        <div class="cap">FIG. 2 — target ● · camera ▢</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOADOUT ===== -->
+  <section id="loadout" data-sec="§3 Loadout">
+    <div class="sechead"><span class="num">§3</span><h2>Loadout</h2><span class="mono">tools I ship with</span></div>
+    <div class="load">
+      <div class="slot"><span class="k">Primary</span><b>Unreal Engine</b><small>Blueprints · C++ · replication</small></div>
+      <div class="slot"><span class="k">Secondary</span><b>Unity</b><small>C# · VR</small></div>
+      <div class="slot"><span class="k">2D</span><b>GameMaker</b><small>GML</small></div>
+      <div class="slot"><span class="k">Utility</span><b>Blender · Figma</b><small>Blockout · UX flows</small></div>
+      <div class="slot spec-s"><span class="k">Specialty</span><b>Combat</b><small>Melee, free-flow, bosses</small></div>
+      <div class="slot spec-s"><span class="k">Specialty</span><b>Vehicles</b><small>Physics-driven handling</small></div>
+      <div class="slot spec-s"><span class="k">Specialty</span><b>Multiplayer</b><small>Replicated gameplay</small></div>
+      <div class="slot spec-s"><span class="k">Specialty</span><b>Game feel</b><small>Cameras, input, juice</small></div>
+    </div>
+  </section>
+
+  <!-- ===== REVISION HISTORY ===== -->
+  <section id="rev" data-sec="§4 History">
+    <div class="sechead"><span class="num">§4</span><h2>Revision history</h2><a class="mono" href="../attachments/Resume.pdf">résumé.pdf ↓</a></div>
+    <ul class="rev">
+      <li><span class="d">2024.08 — now</span><div><b>Research Engineer</b><em>National University of Singapore · Game designer on a project-management simulation game</em></div><span class="k"><span class="medal">Active</span></span></li>
+      <li><span class="d">2023.11 — 2024.05</span><div><b>Game Design Intern</b><em>Ubisoft Singapore · Upcoming Assassin's Creed title</em></div><span class="k"><span class="medal ink">Complete</span></span></li>
+      <li><span class="d">2023.07 — 2023.12</span><div><b>Game Developer</b><em>Alter-Learning · VR human/animal anatomy educational game</em></div><span class="k"><span class="medal ink">Complete</span></span></li>
+      <li><span class="d">2022.01 — 2022.06</span><div><b>Unreal / Unity Developer Intern</b><em>RadX Group · Metaverse platforms</em></div><span class="k"><span class="medal ink">Complete</span></span></li>
+      <li><span class="d">2019.08 — 2023.05</span><div><b>B.Eng. Computer Engineering (Hons)</b><em>National University of Singapore · Focus on Interactive Digital Media</em></div><span class="k"><span class="medal ink">Complete</span></span></li>
+    </ul>
+  </section>
+
+  <footer id="contact" data-sec="§5 Contact">
+    <h2>Building something?<br><a href="mailto:akilahamed123@gmail.com">Write to me.</a></h2>
+    <div class="mono"><a href="https://github.com/iamakilahamed">GitHub ↗</a><a href="https://iamakilahamed.itch.io">itch.io ↗</a><a href="#">LinkedIn ↗</a></div>
+  </footer>
+</div>
+
+<!-- drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dr-top"><span id="drno">CASE FILE</span><button id="drclose">Close <kbd>Esc</kbd></button></div>
+  <div class="dr-body" id="drbody"></div>
+</aside>
+
+<!-- console -->
+<div class="con" id="con" aria-hidden="true">
+  <div class="con-log" id="log"></div>
+  <form id="conf"><span>&gt;</span><input id="cin" autocomplete="off" spellcheck="false" aria-label="Console input"></form>
+</div>
+
+<div id="peek"></div>
+<div class="hud">
+  <span id="sec">§0 Title</span>
+  <span class="opt"><kbd>↑↓</kbd> select</span>
+  <span class="opt"><kbd>Enter</kbd> open</span>
+  <span class="opt"><kbd>`</kbd> console</span>
+  <span class="sp" id="xy">x 0000 · y 0000</span>
+</div>
+<div class="stamp">MOCKUP C · A + B</div>
+
+<script>
+/* ---------- data ---------- */
+const P = {
+  ac:{no:"1-1",t:"Assassin's Creed",tag:"Upcoming title · Ubisoft Singapore",img:"",locked:true,
+      s:{Role:"Game Designer",Studio:"Ubisoft SG",Engine:"Proprietary",Status:"Unreleased"},a:[],
+      goal:"Details will be shared once the game is announced."},
+  pp:{no:"2-1",t:"Playtime Punchout!",tag:"Multiplayer brawler with teddy bears",img:"../images/PPBanner.png",
+      s:{Role:"Lead Gameplay Prog. / Designer",Course:"CS3247",Length:"~6 weeks",Engine:"UE4 · Blueprints",Award:"Best project, STePS"},
+      a:["Character select","Movement","Combat","Super abilities","Player physics","Gameplay sequences"]},
+  www:{no:"2-2",t:"Wild Wary West",tag:"Online asymmetric party game of teamwork and betrayal",img:"../images/WildWaryWest.png",
+      s:{Role:"Lead Gameplay Prog. / Designer",Course:"CS4350",Length:"~10 weeks",Engine:"UE4 · BP, C++",Shown:"NUS Open House 2023",Play:"<a href='https://iamakilahamed.itch.io/wild-wary-west'>itch.io ↗</a>"},
+      a:["Role allocation","Costumes","Movement","Camera","Combat","Interactions","Camouflage","Replication"]},
+  thor:{no:"2-3",t:"The Legend of Thor",tag:"2D action platformer",img:"../images/Thor.jpg",
+      s:{Role:"Lead Gameplay Prog. / Designer",Course:"NM3216",Length:"~6 weeks",Engine:"GameMaker · GML",Play:"<a href='https://iamakilahamed.itch.io/the-legend-of-thor'>itch.io ↗</a>"},
+      a:["Player movement","Combat","3 enemy types","4 bosses","Interactables","Cutscenes","Dialogue"]},
+  cars:{no:"3-1",t:"Project: Cars",tag:"Physically modelled vehicle controller",img:"../images/LegoCarProjectMain.png",
+      s:{Role:"Solo",Type:"Personal R&D",Engine:"UE4 · BP, C++",Plugin:"MMT"},
+      a:["Suspension","Slip angles","Physics substepping","Auto / manual gears","FWD · RWD · AWD","Chase & cockpit cams"]},
+  combat:{no:"3-2",t:"Project: Combat",tag:"Free-flow melee combat",img:"../images/ProjectCombatMain.jpg",
+      s:{Role:"Solo",Type:"Personal R&D",Engine:"UE4 · Blueprints"},
+      a:["Free-flow combat","Root motion movement"]}
+};
+const keys = Object.keys(P);
+
+/* ---------- case file selection ---------- */
+const rows = [...document.querySelectorAll('tr.row')];
+const peek = document.getElementById('peek');
+let sel = -1, usingKeys = false;
+function select(i, fromKey){
+  sel = (i + rows.length) % rows.length;
+  rows.forEach((r,k)=>r.classList.toggle('sel',k===sel));
+  if(fromKey){ rows[sel].scrollIntoView({block:'nearest',behavior:'smooth'}); peek.classList.remove('on'); }
+}
+rows.forEach((r,i)=>{
+  r.addEventListener('mouseenter',()=>{select(i);peek.style.backgroundImage=`url(${r.dataset.img})`;peek.classList.add('on')});
+  r.addEventListener('mouseleave',()=>peek.classList.remove('on'));
+  r.addEventListener('mousemove',e=>{peek.style.left=Math.min(e.clientX+24,innerWidth-300)+'px';peek.style.top=(e.clientY-90)+'px'});
+  r.addEventListener('click',()=>openCase(r.dataset.p));
+});
+
+/* ---------- drawer ---------- */
+const drbody = document.getElementById('drbody');
+function openCase(id){
+  const p = P[id]; if(!p) return false;
+  document.getElementById('drno').textContent = `CASE FILE ${p.no} / ${keys.length.toString().padStart(2,'0')}`;
+  drbody.innerHTML = `
+    <div class="dr-shot ${p.locked?'locked':''}" style="${p.img?`background-image:url(${p.img})`:''}">${p.locked?'':'<span class="play">▶ Play capture</span>'}</div>
+    <h3>${p.t}</h3><p class="tag">${p.tag}</p>
+    <div class="spec">${Object.entries(p.s).map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>
+    ${p.locked?`<p class="ph">${p.goal}</p>`:`
+    <h4>Systems I built</h4><ul class="abil">${p.a.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h4>Design goal</h4><p class="ph">[What the player should feel. Written by you.]</p>
+    <h4>How it works</h4><p class="ph">[Diagram or Blueprint screenshot of the core system, with notes.]</p>
+    <h4>Tuning &amp; polish</h4><p class="ph">[What you iterated on and why: values, playtest feedback, before/after.]</p>
+    <h4>What I'd change</h4><p class="ph">[One honest paragraph.]</p>`}`;
+  document.body.classList.add('open');
+  document.getElementById('drawer').setAttribute('aria-hidden','false');
+  document.getElementById('drawer').scrollTop = 0;
+  peek.classList.remove('on');
+  return true;
+}
+function closeCase(){document.body.classList.remove('open');document.getElementById('drawer').setAttribute('aria-hidden','true')}
+document.getElementById('drclose').onclick = closeCase;
+document.getElementById('scrim').onclick = closeCase;
+
+/* ---------- console ---------- */
+const log = document.getElementById('log'), cin = document.getElementById('cin');
+const out = (t,c='')=>{log.insertAdjacentHTML('beforeend',`<div class="${c}">${t}</div>`);log.scrollTop=log.scrollHeight};
+out('AKIL.DOC dev console. Type <b>help</b> for commands.','c');
+function toggleCon(force){
+  const on = force ?? !document.body.classList.contains('con-open');
+  document.body.classList.toggle('con-open',on);
+  if(on) cin.focus({preventScroll:true}); else cin.blur();
+}
+const CMDS = {
+  help:()=>out('ls              list case files\nopen &lt;id&gt;       open a case file (e.g. open cars)\ngoto &lt;section&gt;  work · tune · loadout · rev · contact\nset lag &lt;n&gt;     set camera lag speed (1–20)\nresume          download résumé\ncontact         email me\nclear           clear console','c'),
+  ls:()=>out(keys.map(k=>`${P[k].no}  ${k.padEnd(8)} ${P[k].t}`).join('\n')),
+  open:a=>{const k=keys.find(k=>k===a||P[k].no===a); if(k){toggleCon(false);openCase(k);out('opened '+k,'ok')} else out('no case file "'+(a||'')+'". try: ls','e')},
+  goto:a=>{const el=document.getElementById(a); if(el){toggleCon(false);el.scrollIntoView({behavior:'smooth'})} else out('unknown section','e')},
+  set:(a,b)=>{if(a==='lag'&&+b>=1&&+b<=20){lag.value=b;lag.dispatchEvent(new Event('input'));out('lag = '+b,'ok')} else out('usage: set lag &lt;1–20&gt;','e')},
+  resume:()=>{out('opening résumé.pdf','ok');window.open('../attachments/Resume.pdf')},
+  contact:()=>{location.href='mailto:akilahamed123@gmail.com'},
+  clear:()=>{log.innerHTML=''}
+};
+document.getElementById('conf').onsubmit = e=>{
+  e.preventDefault(); const v=cin.value.trim(); cin.value=''; if(!v) return;
+  out('&gt; '+v.replace(/</g,'&lt;'),'c');
+  const [c,...args]=v.toLowerCase().split(/\s+/);
+  (CMDS[c]||(()=>out('unknown command: '+c+'. type help','e')))(...args);
+};
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+  if(e.key==='`'||e.key==='~'){e.preventDefault();toggleCon();return}
+  if(document.body.classList.contains('con-open')){ if(e.key==='Escape') toggleCon(false); return }
+  if(e.target.matches('input')) return;
+  if(e.key==='Escape'){closeCase();return}
+  if(document.body.classList.contains('open')) return;
+  if(e.key==='ArrowDown'||e.key==='j'){e.preventDefault();select(sel+1,true)}
+  else if(e.key==='ArrowUp'||e.key==='k'){e.preventDefault();select(sel<0?rows.length-1:sel-1,true)}
+  else if(e.key==='Enter'&&sel>=0){openCase(rows[sel].dataset.p)}
+});
+
+/* ---------- HUD: section + cursor ---------- */
+const secEl=document.getElementById('sec'), xy=document.getElementById('xy');
+const io = new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting) secEl.textContent=en.target.dataset.sec}),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('[data-sec]').forEach(s=>io.observe(s));
+addEventListener('mousemove',e=>{xy.textContent=`x ${String(e.clientX).padStart(4,'0')} · y ${String(e.clientY+scrollY|0).padStart(4,'0')}`});
+
+/* ---------- tune it: chase camera ---------- */
+const cv=document.getElementById('cv'), stage=document.getElementById('stage'), ctx=cv.getContext('2d'), read=document.getElementById('read');
+const lag=document.getElementById('lag'), maxd=document.getElementById('maxd');
+let W,H,mode='chase',mouse=null,tgt={x:0,y:0},cam={x:0,y:0},trail=[];
+function size(){const r=stage.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+size(); addEventListener('resize',size);
+tgt={x:W/2,y:H/2};cam={...tgt};
+lag.oninput=()=>document.getElementById('lagv').textContent=(+lag.value).toFixed(1);
+maxd.oninput=()=>document.getElementById('maxdv').textContent=maxd.value+' px';
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+stage.addEventListener('mousemove',e=>{const r=stage.getBoundingClientRect();mouse={x:e.clientX-r.left,y:e.clientY-r.top}});
+stage.addEventListener('mouseleave',()=>mouse=null);
+let last=performance.now(),t0=0;
+function frame(now){
+  const dt=Math.min((now-last)/1000,.05); last=now; t0+=dt;
+  const goal = mouse || {x:W/2+Math.sin(t0*.9)*W*.32, y:H/2+Math.sin(t0*1.7)*H*.26};
+  tgt.x+= (goal.x-tgt.x)*Math.min(1,dt*14); tgt.y+=(goal.y-tgt.y)*Math.min(1,dt*14);
+  if(mode==='cockpit'){cam.x=tgt.x;cam.y=tgt.y}
+  else{
+    const a=1-Math.exp(-(+lag.value)*dt); cam.x+=(tgt.x-cam.x)*a; cam.y+=(tgt.y-cam.y)*a;
+    const dx=cam.x-tgt.x, dy=cam.y-tgt.y, d=Math.hypot(dx,dy), m=+maxd.value;
+    if(d>m){cam.x=tgt.x+dx/d*m; cam.y=tgt.y+dy/d*m}
+  }
+  trail.push({...tgt}); if(trail.length>40) trail.shift();
+  ctx.clearRect(0,0,W,H);
+  // trail
+  ctx.strokeStyle='rgba(29,28,26,.18)';ctx.lineWidth=1;ctx.beginPath();trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+  // max distance ring
+  if(mode==='chase'){ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(200,54,27,.35)';ctx.beginPath();ctx.arc(tgt.x,tgt.y,+maxd.value,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+  // spring arm
+  ctx.strokeStyle='#c8361b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cam.x,cam.y);ctx.lineTo(tgt.x,tgt.y);ctx.stroke();
+  // camera frame
+  const fw=150,fh=92;ctx.strokeStyle='#1d1c1a';ctx.lineWidth=1.5;ctx.strokeRect(cam.x-fw/2,cam.y-fh/2,fw,fh);
+  ctx.beginPath();[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{const x=cam.x+sx*fw/2,y=cam.y+sy*fh/2;ctx.moveTo(x,y-sy*10);ctx.lineTo(x,y);ctx.lineTo(x-sx*14,y)});ctx.lineWidth=3;ctx.stroke();
+  ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(cam.x-6,cam.y);ctx.lineTo(cam.x+6,cam.y);ctx.moveTo(cam.x,cam.y-6);ctx.lineTo(cam.x,cam.y+6);ctx.stroke();
+  // target
+  ctx.fillStyle='#c8361b';ctx.beginPath();ctx.arc(tgt.x,tgt.y,6,0,Math.PI*2);ctx.fill();
+  const off=Math.hypot(cam.x-tgt.x,cam.y-tgt.y);
+  read.innerHTML=`mode&nbsp;&nbsp;&nbsp;${mode}<br>offset&nbsp;${off.toFixed(1).padStart(6,' ')} px<br>${mouse?'input&nbsp;&nbsp;cursor':'input&nbsp;&nbsp;autopilot'}`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

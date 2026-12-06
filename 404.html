@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-font="condensed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Out of bounds — Akil Ahamed</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#161513">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&family=Big+Shoulders+Display:wght@800&display=swap" rel="stylesheet">
+<script>
+  // same saved colour scheme and light/dark choice as the main site
+  try{
+    const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;
+    const pl=localStorage.getItem('pal'); if(pl && pl!=='graphite') document.documentElement.dataset.pal=pl;
+  }catch(e){}
+</script>
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+  body{padding-bottom:0;min-height:100vh;display:flex;flex-direction:column}
+  .oob{flex:1;display:grid;place-content:center;justify-items:start;gap:22px;padding:64px 0 96px}
+  .oob .code{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--pen)}
+  .oob h1{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(64px,13vw,168px);line-height:.86;letter-spacing:.005em}
+  .oob p{max-width:44ch;color:var(--soft);font-size:18px}
+  .oob .respawn{display:inline-flex;align-items:center;gap:10px;margin-top:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    text-decoration:none;background:var(--ink);color:var(--paper);padding:12px 16px;transition:background-color .12s}
+  .oob .respawn:hover{background:var(--pen)}
+  .oob .xy{font-family:var(--mono);font-size:11px;color:var(--soft);letter-spacing:.06em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="dochead"><a class="brand" href="/"><b>Akil Ahamed</b><span>Technical Game Designer</span></a></header>
+  <div class="ruler"></div>
+  <main class="oob">
+    <span class="code">Error 404 · Player left the playable area</span>
+    <h1>Out of<br>bounds</h1>
+    <p>There's nothing out here but untextured geometry. The page you were looking for doesn't exist, or it moved.</p>
+    <a class="respawn" href="/">↺ Respawn at home</a>
+    <span class="xy" id="xy"></span>
+  </main>
+</div>
+<script>
+  // a "last known position" readout, in keeping with the main site's HUD
+  document.getElementById('xy').textContent = 'Last position: ' + location.pathname;
+</script>
+</body>
+</html>

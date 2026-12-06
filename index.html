@@ -1,326 +1,206 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <title>Akil - Portfolio</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    
-    <link href="https://fonts.googleapis.com/css?family=Poppins:100,200,300,400,500,600,700,800,900" rel="stylesheet">
+<html lang="en" data-font="condensed">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Akil Ahamed — Technical Game Designer</title>
+<meta name="description" content="Akil Ahamed, technical game designer in Singapore. Gameplay systems built in Unreal with Blueprints and C++: combat, vehicle physics, multiplayer, cameras and game feel.">
+<link rel="canonical" href="https://iamakilahamed.github.io/">
+<meta name="theme-color" content="#161513">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iamakilahamed.github.io/">
+<meta property="og:title" content="Akil Ahamed — Technical Game Designer">
+<meta property="og:description" content="I build the systems, then tune them until they feel right. Gameplay systems in Unreal: combat, vehicle physics, multiplayer and game feel.">
+<meta property="og:image" content="https://iamakilahamed.github.io/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Big+Shoulders+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<script>
+  // apply saved choices before first paint; otherwise the system theme applies
+  try{
+    const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;
+    const pl=localStorage.getItem('pal'); if(pl) document.documentElement.dataset.pal=pl;
+  }catch(e){}
+  // Motion: follows the system's "reduce motion" setting. ?motion=full forces every animation on (for previewing).
+  const forceMotion = new URLSearchParams(location.search).get('motion') === 'full';
+  window.REDUCE_MOTION = !forceMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(window.REDUCE_MOTION) document.documentElement.classList.add('calm');
+</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="lamp" id="lamp" aria-hidden="true"></div>
+<div class="zones" id="zones" aria-hidden="true"></div>
 
-    <link rel="stylesheet" href="css/open-iconic-bootstrap.min.css">
-    <link rel="stylesheet" href="css/animate.css">    
-    <link rel="stylesheet" href="css/owl.carousel.min.css">
-    <link rel="stylesheet" href="css/owl.theme.default.min.css">
-    <link rel="stylesheet" href="css/magnific-popup.css">
-    <link rel="stylesheet" href="css/aos.css">
-    <link rel="stylesheet" href="css/ionicons.min.css">    
-    <link rel="stylesheet" href="css/flaticon.css">
-    <link rel="stylesheet" href="css/icomoon.css">
-    <link rel="stylesheet" href="css/style.css">
-  </head>
+<div class="wrap" id="page">
+  <header class="dochead" data-dbg="NavBar">
+    <a class="brand" href="#"><b>Akil Ahamed</b><span>Technical Game Designer</span></a>
+    <nav id="mnav" aria-label="Main">
+      <a href="#work"><i>01</i>Projects</a>
+      <a href="#rev"><i>02</i>Experience</a>
+      <a href="#skills"><i>03</i>Skills</a>
+      <a href="#contact"><i>04</i>Contact</a>
+      <button class="navach" id="navach" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="achp">🏆 Achievements <b>0/7</b></button>
+    </nav>
+    <div class="tools">
+      <a class="cta hdr" href="attachments/Resume.pdf">Résumé ↓</a>
+      <button class="dbgbtn" id="dbgbtn" type="button" title="Debug view (D)" aria-pressed="false">DBG</button>
+      <button class="theme" id="theme" type="button" title="Display: colour scheme and light/dark" aria-label="Display settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="disp"><i></i><span>Display</span></button>
+      <button class="menubtn" id="menubtn" type="button" aria-expanded="false" aria-controls="mnav"><i></i>Menu</button>
+    </div>
+  </header>
+  <div class="ruler"></div>
 
-  <body data-spy="scroll" data-target=".site-navbar-target" data-offset="300">	  
-	  
-    <nav class="navbar navbar-expand-lg navbar-dark ftco_navbar ftco-navbar-light site-navbar-target" id="ftco-navbar">
-	    <div class="container">
-	      <a class="navbar-brand" href="index.html">AKIL</a>
-	      <button class="navbar-toggler js-fh5co-nav-toggle fh5co-nav-toggle" type="button" data-toggle="collapse" data-target="#ftco-nav" aria-controls="ftco-nav" aria-expanded="false" aria-label="Toggle navigation">
-	        <span class="oi oi-menu"></span> Menu
-	      </button>
-	      <div class="collapse navbar-collapse" id="ftco-nav">
-	        <ul class="navbar-nav nav ml-auto">
-	          <li class="nav-item"><a href="#home-section" class="nav-link"><span>Home</span></a></li>
-	          <li class="nav-item"><a href="#about-section" class="nav-link"><span>About</span></a></li>
-			  <li class="nav-item"><a href="#resume-section" class="nav-link"><span>Résumé</span></a></li>
-	          <li class="nav-item"><a href="#projects-section" class="nav-link"><span>Professional Projects</span></a></li>
-			  <li class="nav-item"><a href="#personal-projects-section" class="nav-link"><span>Personal Projects</span></a></li>
-	          <li class="nav-item"><a href="#contact-section" class="nav-link"><span>Contact</span></a></li>
-	        </ul>
-	      </div>
-	    </div>
-	</nav>
-
-	<section id="home-section" class="hero">
-		  <div class="home-slider  owl-carousel">
-	      <div class="slider-item ">
-	      	<div class="overlay"></div>
-	        <div class="container">
-	          <div class="row d-md-flex no-gutters slider-text align-items-end justify-content-end" data-scrollax-parent="true">
-	          	<div class="one-third js-fullheight order-md-last img" style="background-image:url(images/ME.png);">
-	          		<div class="overlay"></div>
-	          	</div>
-		          <div class="one-forth d-flex  align-items-center ftco-animate" data-scrollax=" properties: { translateY: '70%' }">
-		          	<div class="text">
-		          		<span class="subheading">Hello!</span>
-			            <h1 class="mb-4 mt-3">I'm <span> A Akil Ahamed</span></h1>
-						<h2 class="mb-4">A Computer Engineering Graduate</h2>
-			            <p><a href="#about-section" class="btn btn-primary py-3 px-4">About me</a> <a href="#projects-section" class="btn btn-white btn-outline-white py-3 px-4">My works</a></p>
-		            </div>
-		          </div>
-	        	</div>
-	        </div>
-	      </div>
-	      <div class="slider-item">
-	      	<div class="overlay"></div>
-	        <div class="container">
-	          <div class="row d-flex no-gutters slider-text align-items-end justify-content-end" data-scrollax-parent="true">
-	          	<div class="one-third js-fullheight order-md-last img" style="background-image:url(images/ME.png);">
-	          		<div class="overlay"></div>
-	          	</div>
-		          <div class="one-forth d-flex align-items-center ftco-animate" data-scrollax=" properties: { translateY: '70%' }">
-		          	<div class="text">
-			            <h1 class="mb-4 mt-3">I'm an <span>adept Game Designer</span> and a <span>passionate gamer</span></h1>
-			            <p><a href="#about-section" class="btn btn-primary py-3 px-4">About me</a> <a href="#projects-section" class="btn btn-white btn-outline-white py-3 px-4">My works</a></p>
-		            </div>
-		          </div>
-	        	</div>
-	        </div>
-	      </div>
-	    </div>
-    </section>
-
-    <section class="ftco-about img ftco-section ftco-no-pb" id="about-section">
-    	<div class="container">
-    		<div class="row justify-content-center pb-5">
-    			<!--<div class="col-md-8 col-lg-5 d-flex">
-    				<div class="img-about img d-flex align-items-stretch">
-    					<div class="overlay"></div>
-	    				<div class="img d-flex align-self-stretch align-items-center" style="background-image:url(images/ME.jpg);">
-	    				</div>
-    				</div>
-    			</div>-->
-    			<div class="col-md-6 col-lg-7 pl-lg-5 pb-5">
-    				<div class="row justify-content-start pb-3">
-		          		<div class="col-md-12 heading-section ftco-animate">
-		          			<h1 class="big">About</h1>
-		            		<h2 class="mb-4">About Me</h2>
-		            		<ul class="about-info mt-4 px-md-0 px-2">
-		            			<li class="d-flex"><span>Name:</span> <span>A Akil Ahamed</span></li>
-		            			<li class="d-flex"><span>Date of birth:</span> <span>March 27, 1998</span></li>
-		            			<li class="d-flex"><span>Email:</span> <span>akilahamed123@gmail.com</span></li>
-		            			<li class="d-flex"><span>Phone: </span> <span>+65 88494163</span></li>
-		            		</ul>
-							<p>
-								I'm an adept programmer and passionate about games. I love coding and game development with a passion,
-								and solving challenging problems by working with others to hit deadlines. Whether it be new approaches
-								to game design, the state of the industry at large or just the release of an anticipated game,
-								it all falls within my love and passion for our medium. Since designing new experiences requires a
-								good understanding of what the market is looking for, I make a conscious attempt to play and experience
-								as wide a spectrum of different games as possible. I realize that I don't know everything, but I recognize 
-								my weak points and add them to my learning. This explains the wide variety of modules that I have studied in
-								National University of Singapore from learning about computer architectures to interaction design.
-							</p>
-		          		</div>
-		        	</div>
-	          		<div class="counter-wrap ftco-animate d-flex mt-md-3">
-              			<div class="text">
-                			<p><a href="/attachments/Resume.pdf" class="btn btn-primary py-3 px-3">Download Résumé</a></p>
-              			</div>
-	          		</div>
-	        	</div>
-        	</div>
-    	</div>
-    </section>
-
-    <section class="ftco-section ftco-no-pb" id="resume-section">
-    	<div class="container">
-    		<div class="row justify-content-center pb-5">
-          <div class="col-md-10 heading-section text-center ftco-animate">
-          	<h1 class="big big-2">Résumé</h1>
-            <h2 class="mb-5">Résumé</h2>
-          </div>
+  <div class="title">
+    <div data-dbg="Hero.Text">
+      <p class="kicker"><i class="dot"></i>Open to roles · Based in Singapore</p>
+      <h1 data-dbg="Hero.Title">I build the systems,<br>then <em>tune them</em><br>until they feel right.</h1>
+      <p class="lede">Technical game designer. I design gameplay systems, build them in Unreal with Blueprints and C++, and keep iterating until the feel is right.</p>
+    </div>
+    <div class="side">
+      <figure class="reel" id="reel" data-dbg="Reel" tabindex="0" aria-label="Gameplay reel. Click to open the project shown.">
+        <div class="reel-frame brk">
+          <span class="reel-lbl"><b>●</b> Gameplay reel</span>
+          <div class="reel-screen" id="reelScreen"></div>
         </div>
-    		<div class="row">
-				<div class="col-md-6">
-    				<div class="resume-wrap ftco-animate">
-    					<span class="date">August 2024 - Present</span>
-    					<h2>Research Engineer</h2>
-    					<span class="position">National University of Singapore</span>
-    					<p class="mt-4">Working as a Game Designer for a Project Management Simulation game</p>
-    				</div>
-    			</div>
-				<div class="col-md-6">
-    				<div class="resume-wrap ftco-animate">
-    					<span class="date">Nov 2023 - May 2024</span>
-    					<h2>Game Design Intern</h2>
-    					<span class="position">Ubisoft Singapore</span>
-    					<p class="mt-4">Worked on an upcoming Assassin's Creed game</p>
-    				</div>
-    			</div>
-				<div class="col-md-6">
-    				<div class="resume-wrap ftco-animate">
-    					<span class="date">July 2023 - December 2023</span>
-    					<h2>Game Developer</h2>
-    					<span class="position">Alter-Learning Educational Platform</span>
-    					<p class="mt-4">Developed a VR Human/Animal Anatomy Educational game</p>
-    				</div>
-    			</div>
-    			<div class="col-md-6">
-    				<div class="resume-wrap ftco-animate">
-    					<span class="date">August 2019 - May 2023</span>
-    					<h2>Bachelor of Engineering (CEG) / Computer Engineering (Hons)</h2>
-    					<span class="position">National University of Singapore</span>
-    					<p class="mt-4">Focus on Interactive Digital Media</p>
-    				</div>
-    			</div>
-				<div class="col-md-6">
-    				<div class="resume-wrap ftco-animate">
-    					<span class="date">January 2022 - June 2022</span>
-    					<h2>Unreal Engine / Unity Developer Intern</h2>
-    					<span class="position">RadX Group</span>
-    					<p class="mt-4">Developed metaverse platforms using Unreal Engine and Unity</p>
-    				</div>
-    			</div>
-    		</div>
-    		<div class="row justify-content-center mt-5">
-    			<div class="col-md-6 text-center ftco-animate">
-    				<p><a href="/attachments/Resume.pdf" class="btn btn-primary py-4 px-5">Download Résumé</a></p>
-    			</div>
-    		</div>
-    	</div>
-    </section>	
-
-    <section class="ftco-section ftco-project" id="projects-section">
-    	<div class="container">
-    		<div class="row justify-content-center pb-5">
-          		<div class="col-md-12 heading-section text-center ftco-animate">
-          			<h1 class="big big-2">Professional</h1>
-            		<h2 class="mb-4">Professional Projects</h2>
-            		<p>Click on the titles to learn more about each project.</p>
-          		</div>
-        	</div>
-    		<div class="row">
-				<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/UbisoftLogo.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="ACRed.html">Upcoming Assassin's Creed</a></h3>
-	    					<span>Ubisoft Singapore</span>
-	    				</div>
-    				</div>
-  				</div>
-				<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/PPBanner.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="PlaytimePunchout.html">Playtime Punchout!</a></h3>
-	    					<span>National University of Singapore</span>
-	    				</div>
-    				</div>
-  				</div>
-				<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/WildWaryWest.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="WildWaryWest.html">Wild Wary West</a></h3>
-	    					<span>National University of Singapore</span>
-	    				</div>
-    				</div>
-  				</div>
-				<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/Thor.jpg);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="Thor.html">The Legend of Thor</a></h3>
-	    					<span>National University of Singapore</span>
-	    				</div>
-    				</div>
-  				</div>
-			</div>
-    	</div>
-    </section>
-
-	<section class="ftco-section ftco-project" id="personal-projects-section">
-    	<div class="container">
-    		<div class="row justify-content-center pb-5">
-          		<div class="col-md-12 heading-section text-center ftco-animate">
-          			<h1 class="big big-2">Personal</h1>
-            		<h2 class="mb-4">Personal Projects</h2>
-            		<p>Click on the titles to learn more about each project.</p>
-          		</div>
-        	</div>
-    		<div class="row">
-    			<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/LegoCarProjectMain.png);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="ProjectCars.html">Project: Cars</a></h3>
-	    				</div>
-    				</div>
-  				</div>
-				<div class="col-md-4">
-    				<div class="project img ftco-animate d-flex justify-content-center align-items-center" style="background-image: url(images/ProjectCombatMain.jpg);">
-    					<div class="overlay"></div>
-	    				<div class="text text-center p-4">
-	    					<h3><a href="ProjectCombat.html">Project: Combat</a></h3>
-	    				</div>
-    				</div>
-  				</div>
-    		</div>
-    	</div>
-    </section>
-
-    <section class="ftco-section ftco-hireme img margin-top" style="background-image: url(images/GameDevBG.png)" id="contact-section">
-			<div class="container">
-				<div class="row justify-content-center">
-					<div class="col-md-7 ftco-animate text-center">
-						<h2></h2>
-					</div>
-				</div>
-			</div>
-		</section>
-
-    <footer class="ftco-footer ftco-section">
-      <div class="container">
-        <div class="row mb-5">
-          <div class="col-md">
-            <div class="ftco-footer-widget mb-4">
-              <ul class="ftco-footer-social list-unstyled float-md-left float-lft mt-5">
-				<li class="ftco-animate"><a href="https://www.linkedin.com/in/iamakilahamed"><span class="icon-linkedin"></span></a></li>
-				<li class="ftco-animate"><a href="https://github.com/iamakilahamed"><span class="icon-github"></span></a></li>
-                <li class="ftco-animate"><a href="https://www.instagram.com/iamakilahamed/"><span class="icon-instagram"></span></a></li>
-				<li class="ftco-animate"><a href="mailto:akilahamed123@gmail.com"><span class="icon-envelope"></span></a></li>
-              </ul>
-            </div>
-          </div>
-          <div class="row justify-content-center pb-5">
-            <div class="ftco-footer-widget mb-4">
-            	<h2 class="ftco-heading-2">Contact me</h2>
-            	<div class="block-23 mb-3">
-	              <ul>
-	                <li><span class="icon icon-phone"></span><span class="text">+65 88494163</span></li>
-	                <li><a href="mailto:akilahamed123@gmail.com"><span class="icon icon-envelope"></span><span class="text">akilahamed123@gmail.com</span></a></li>
-	              </ul>
-	            </div>
-            </div>
-          </div>
+        <div class="reel-meta">
+          <figcaption><span id="reelNo">2-1</span><b id="reelT">Playtime Punchout!</b><span class="go">Open →</span></figcaption>
+          <div class="reel-bar"><i id="reelBar"></i></div>
+          <div class="reel-dots" id="reelDots"></div>
         </div>
-        <div class="row">
-          <div class="col-md-12 text-center">
-            <p><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-  Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="icon-heart color-danger" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
-  <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. --></p>
-          </div>
-        </div>
-      </div>
-    </footer>  
+      </figure>
+    </div>
+  </div>
 
-  <!-- loader -->
-  <div id="ftco-loader" class="show fullscreen"><svg class="circular" width="48px" height="48px"><circle class="path-bg" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke="#eeeeee"/><circle class="path" cx="24" cy="24" r="22" fill="none" stroke-width="4" stroke-miterlimit="10" stroke="#F96D00"/></svg></div>
+  <!-- ===== PROJECTS ===== -->
+  <section id="work" data-sec="Projects">
+    <div class="sechead"><span class="num">01</span><h2>Projects</h2><span class="mono">6 projects</span></div>
+    <table class="index" data-dbg="ProjectList">
+      <thead><tr><th>No.</th><th></th><th>Title</th><th>Role</th><th>Engine / Lang</th><th></th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="6">Industry</td></tr>
+        <tr class="row locked" data-p="ac" tabindex="-1"><td class="n">1-1</td><td class="th"><span class="thumb lock brk">🔒 Under NDA</span></td><td class="t">Assassin's Creed <span class="redact">CODENAME</span><small>Ubisoft Singapore</small></td><td class="m">Game Designer</td><td class="m">Proprietary</td><td class="x"><div class="stack"><span class="medal ink">🔒 NDA</span></div></td></tr>
+        <tr class="grp"><td colspan="6">Student games</td></tr>
+        <tr class="row" data-p="pp" tabindex="-1"><td class="n">2-1</td><td class="th"><span class="thumb brk"><span class="crop"><img src="assets/img/pp-480.webp" srcset="assets/img/pp-480.webp 480w, assets/img/pp-640.webp 640w" sizes="(max-width:760px) 100vw, 226px" width="640" height="358" alt="" loading="lazy" decoding="async"></span><span class="cliplbl">▶ Preview</span></span></td><td class="t">Playtime Punchout!<small>Multiplayer brawler with teddy bears</small></td><td class="m">Lead Gameplay<br>Programmer / Designer</td><td class="m">UE4 · Blueprints</td><td class="x"><div class="stack"><span class="medal">★ Best project</span></div></td></tr>
+        <tr class="row" data-p="www" tabindex="-1"><td class="n">2-2</td><td class="th"><span class="thumb brk"><span class="crop"><img src="assets/img/www-480.webp" srcset="assets/img/www-480.webp 480w, assets/img/www-960.webp 960w" sizes="(max-width:760px) 100vw, 226px" width="1920" height="1080" alt="" loading="lazy" decoding="async"></span><span class="cliplbl">▶ Preview</span></span></td><td class="t">Wild Wary West<small>Online asymmetric party game</small></td><td class="m">Lead Gameplay<br>Programmer / Designer</td><td class="m">UE4 · BP, C++</td><td class="x"><div class="stack"><span class="medal line">Open House</span><a class="play" href="https://iamakilahamed.itch.io/wild-wary-west" target="_blank" rel="noopener">Play</a></div></td></tr>
+        <tr class="row" data-p="thor" tabindex="-1"><td class="n">2-3</td><td class="th"><span class="thumb brk"><span class="crop"><img src="assets/img/thor-287.webp" srcset="assets/img/thor-287.webp 287w" sizes="(max-width:760px) 100vw, 226px" width="287" height="288" alt="" loading="lazy" decoding="async"></span><span class="cliplbl">▶ Preview</span></span></td><td class="t">The Legend of Thor<small>2D action platformer, 4 bosses</small></td><td class="m">Lead Gameplay<br>Programmer / Designer</td><td class="m">GameMaker · GML</td><td class="x"><div class="stack"><a class="play" href="https://iamakilahamed.itch.io/the-legend-of-thor" target="_blank" rel="noopener">Play</a></div></td></tr>
+        <tr class="grp"><td colspan="6">Personal projects</td></tr>
+        <tr class="row" data-p="cars" tabindex="-1"><td class="n">3-1</td><td class="th"><span class="thumb brk"><span class="crop"><img src="assets/img/cars-480.webp" srcset="assets/img/cars-480.webp 480w, assets/img/cars-960.webp 960w" sizes="(max-width:760px) 100vw, 226px" width="3814" height="1998" alt="" loading="lazy" decoding="async"></span><span class="cliplbl">▶ Preview</span></span></td><td class="t">Project: Cars<small>Physically modelled vehicle controller</small></td><td class="m">Solo</td><td class="m">UE4 · BP, C++</td><td class="x"></td></tr>
+        <tr class="row" data-p="combat" tabindex="-1"><td class="n">3-2</td><td class="th"><span class="thumb brk"><span class="crop"><img src="assets/img/combat-480.webp" srcset="assets/img/combat-480.webp 480w, assets/img/combat-960.webp 960w" sizes="(max-width:760px) 100vw, 226px" width="3840" height="2160" alt="" loading="lazy" decoding="async"></span><span class="cliplbl">▶ Preview</span></span></td><td class="t">Project: Combat<small>Free-flow melee combat</small></td><td class="m">Solo</td><td class="m">UE4 · Blueprints</td><td class="x"></td></tr>
+      </tbody>
+    </table>
+    <p class="hint" id="hint"></p>
+  </section>
 
-  <script src="js/jquery.min.js"></script>
-  <script src="js/jquery-migrate-3.0.1.min.js"></script>
-  <script src="js/popper.min.js"></script>
-  <script src="js/bootstrap.min.js"></script>
-  <script src="js/jquery.easing.1.3.js"></script>
-  <script src="js/jquery.waypoints.min.js"></script>
-  <script src="js/jquery.stellar.min.js"></script>
-  <script src="js/owl.carousel.min.js"></script>
-  <script src="js/jquery.magnific-popup.min.js"></script>
-  <script src="js/aos.js"></script>
-  <script src="js/jquery.animateNumber.min.js"></script>
-  <script src="js/scrollax.min.js"></script>  
-  <script src="js/main.js"></script>    
-  </body>
+  <!-- ===== EXPERIENCE ===== -->
+  <section id="rev" data-sec="Experience">
+    <div class="sechead"><span class="num">02</span><h2>Experience</h2><a class="mono" href="attachments/Resume.pdf">Download résumé ↓</a></div>
+    <ol class="track" id="track" data-dbg="Timeline">
+      <li class="ms" style="--i:0"><span class="yr"><small>Aug</small>2019</span><span class="node"></span>
+        <div class="card"><span class="d">2019.08 — 2023.05</span><b>B.Eng. Computer Engineering</b><em>National University of Singapore · Hons, focus on Interactive Digital Media</em></div></li>
+      <li class="ms" style="--i:1"><span class="yr"><small>Jan</small>2022</span><span class="node"></span>
+        <div class="card"><span class="d">2022.01 — 2022.06</span><b>Unreal / Unity Developer Intern</b><em>RadX Group · Metaverse platforms</em></div></li>
+      <li class="ms" style="--i:2"><span class="yr"><small>Jul</small>2023</span><span class="node"></span>
+        <div class="card"><span class="d">2023.07 — 2023.12</span><b>Game Developer</b><em>Alter-Learning · VR human/animal anatomy educational game</em></div></li>
+      <li class="ms" style="--i:3"><span class="yr"><small>Nov</small>2023</span><span class="node"></span>
+        <div class="card"><span class="d">2023.11 — 2024.05</span><b>Game Design Intern</b><em>Ubisoft Singapore · Upcoming Assassin's Creed title</em></div></li>
+      <li class="ms now" style="--i:4"><span class="yr"><small>Aug</small>2024</span><span class="node"></span>
+        <div class="card"><span class="d">2024.08 — now</span><b>Research Engineer</b><em>National University of Singapore · Game designer on a project-management simulation game</em><span class="medal">Current</span></div></li>
+    </ol>
+  </section>
 
+  <!-- ===== SKILLS ===== -->
+  <section id="skills" data-sec="Skills">
+    <div class="sechead"><span class="num">03</span><h2>Skills</h2></div>
+    <div class="skills" data-dbg="Skills">
+      <div><h3>Engines &amp; languages</h3><ul>
+        <li>Unreal Engine<small>Blueprints · C++</small></li>
+        <li>Unity<small>C#</small></li>
+        <li>GameMaker<small>GML</small></li>
+      </ul></div>
+      <div><h3>Gameplay systems</h3><ul>
+        <li>Combat &amp; bosses</li>
+        <li>Vehicle physics</li>
+        <li>Multiplayer replication</li>
+        <li>Cameras &amp; game feel</li>
+      </ul></div>
+      <div><h3>Tools</h3><ul>
+        <li>Blender</li>
+        <li>Figma</li>
+        <li>Git · GitLab</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <footer id="contact" data-sec="Contact" data-dbg="Footer">
+    <h2>Building something?<br><a href="mailto:akilahamed123@gmail.com">Write to me.</a></h2>
+    <div class="mono"><a href="https://github.com/iamakilahamed">GitHub ↗</a><a href="https://iamakilahamed.itch.io">itch.io ↗</a><a href="https://www.linkedin.com/in/iamakilahamed">LinkedIn ↗</a></div>
+    <div class="tblock" data-dbg="TitleBlock">
+      <div class="nm"><span>Drawn by</span><b>A. Akil Ahamed</b></div>
+      <div><span>Discipline</span><b>Technical game design</b></div>
+      <div><span>Sheet</span><b>1 of 1</b></div>
+      <div class="rv"><span>Rev</span><b id="tbRev">2026.12</b></div>
+      <div><span>Scale</span><b>1 : 1</b></div>
+    </div>
+  </footer>
+</div>
+
+<!-- drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dr-top"><span id="drno">PROJECT</span><button id="drclose" type="button">Close <span id="closeKey"><kbd>Esc</kbd></span></button></div>
+  <div class="dr-body" id="drbody"></div>
+</aside>
+
+<!-- console -->
+<div class="con" id="con" aria-hidden="true">
+  <div class="con-log" id="log"></div>
+  <form id="conf"><span>&gt;</span><input id="cin" autocomplete="off" spellcheck="false" aria-label="Console input"></form>
+</div>
+
+<div class="bp" id="bp" aria-hidden="true">
+  <i class="ln h" data-l="t"></i><i class="ln v" data-l="r"></i><i class="ln h" data-l="b"></i><i class="ln v" data-l="l"></i>
+  <i class="bk tl"></i><i class="bk tr"></i><i class="bk bl"></i><i class="bk br"></i>
+  <span class="lbl" id="bpLbl"></span>
+  <i class="scan" id="bpScan"></i>
+</div>
+<div class="dbg-layer" id="dbgLayer" aria-hidden="true"></div>
+<div class="dbg-stats" id="dbgStats" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="achp" id="achp" role="dialog" aria-labelledby="achTitle" aria-hidden="true" data-dbg="Achievements">
+  <div class="achp-top"><h3 id="achTitle">Achievements</h3><span class="cnt" id="achCnt">0/7</span>
+    <button class="achx" id="achx" type="button">Close <kbd>Esc</kbd></button></div>
+  <div class="meter"><i id="achMeter"></i></div>
+  <ol id="achList"></ol>
+  <div class="achp-foot"><span>Saved in this browser</span><button type="button" id="achReset">Reset progress</button></div>
+</div>
+
+<div class="disp" id="disp" role="dialog" aria-labelledby="dispTitle" aria-hidden="true" data-dbg="DisplayMenu">
+  <div class="disp-h"><b id="dispTitle">Display</b><span>Saved in this browser</span></div>
+  <fieldset><legend>Colour scheme</legend>
+    <div class="schemes">
+      <button type="button" data-p="graphite" aria-pressed="false"><i class="sw" style="--d:#161513;--l:#f2eee4;--b:#e8573c;--gl:rgba(236,230,216,.09)"></i><b>Graphite</b><small>Editor grey</small></button>
+      <button type="button" data-p="blueprint" aria-pressed="false"><i class="sw" style="--d:#0d1b2e;--l:#eef3f8;--b:#ff8a3d;--gl:rgba(150,195,255,.14)"></i><b>Blueprint</b><small>Drafting navy</small></button>
+      <button type="button" data-p="ink" aria-pressed="false"><i class="sw" style="--d:#17120d;--l:#f4ead6;--b:#f0623a;--gl:rgba(240,227,201,.1)"></i><b>Warm ink</b><small>Sketchbook</small></button>
+    </div>
+  </fieldset>
+  <fieldset><legend>Mode</legend>
+    <div class="seg"><button type="button" data-m="system" aria-pressed="false">System</button><button type="button" data-m="light" aria-pressed="false">Light</button><button type="button" data-m="dark" aria-pressed="false">Dark</button></div>
+  </fieldset>
+</div>
+
+<div class="hud" data-dbg="HUD">
+  <span id="sec">Home</span>
+  <button class="ach" id="ach" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="achp" title="Achievements">🏆 <b>0/7</b></button>
+  <span class="prompts" id="prompts"></span>
+  <span class="sp" id="xy">x 0000 · y 0000</span>
+</div>
+
+<script src="assets/site.js"></script>
+</body>
 </html>
