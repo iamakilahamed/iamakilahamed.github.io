@@ -496,6 +496,8 @@
   .seg button:first-child{border-left:0}
   .seg button:hover{background:var(--hi);color:var(--pen)}
   .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+  .disp-note{margin:7px 0 0;font-size:10.5px;line-height:1.45;color:var(--soft);min-height:2.9em}
+  .disp-note i{font-style:normal;color:var(--pen)}
 
 
   /* ================= game juice ================= */
@@ -668,15 +670,10 @@
   /* Reduced motion: drop large or continuous movement (panning, wipes, pulses, slides, smooth scroll),
      keep short fades and colour changes so the interface still responds. */
   html.calm{scroll-behavior:auto}
-  html.calm .reel-screen img.on,html.calm .index tr.sel .thumb img,html.calm .dr-shot img,
-  html.calm .track.go .ms.now .node,html.calm .reel-lbl b{animation:none}
+  html.calm .reel-screen img.on,html.calm .index tr.sel .thumb img,html.calm .dr-shot img,html.calm .reel-lbl b{animation:none}
   html.calm .thumb::after{transform:none}
   html.calm .toast{transition:opacity .2s,visibility 0s linear .2s;transform:none;opacity:0}
   html.calm .toast.on{opacity:1;transition:opacity .2s}
-  html.calm .lamp{display:none}
-  html.calm .pcur-bar,html.calm .pcur-brk,html.calm .nav-ind{transition:opacity .12s}
-  html.calm .track.go .node,html.calm .track.go .ms.now .node{animation:none}
-  html.calm .disp,html.calm .disp.on{transform:none}
-  html.calm .achp,html.calm .achp.on{transform:none}
-  html.calm .ach.bump,html.calm .navach.bump{animation:none}
+  /* the "now" diamond keeps its one-off pop but drops the endless pulse */
+  html.calm .track.go .ms.now .node{animation:nodePop .42s var(--snap) calc(var(--i)*.28s + .05s) backwards}
   html.calm .track::after{transition-duration:.01s}

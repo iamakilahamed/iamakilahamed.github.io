@@ -55,13 +55,15 @@ const P = {
       credits:[["Movement Animset Pro by Kubold","https://www.unrealengine.com/marketplace/en-US/product/movement-animset-pro"]]}
 };
 const keys = Object.keys(P);
-const SCROLL = window.REDUCE_MOTION ? 'auto' : 'smooth';
+let SCROLL = window.REDUCE_MOTION ? 'auto' : 'smooth';   // updated by setMotion()
 const root = document.documentElement;
 
 /* ================= game juice ================= */
-// Everything here is feedback for something the visitor just did. Short (≤ ~600ms), never blocks content,
-// and with reduced motion on it drops to plain state changes (rumble still works: it isn't motion).
-const CALM = !!window.REDUCE_MOTION;
+// Everything here is feedback for something the visitor just did. Short (≤ ~600ms), never blocks content.
+// Reduced motion (CALM) only turns off LARGE or constant movement: full-screen sweeps, things flying across
+// the screen, panning. Small feedback at the pointer (click marks, squash, sparks, the sliding cursor) stays,
+// a little toned down where it makes sense. CALM is updated live by setMotion() in the Display menu.
+let CALM = !!window.REDUCE_MOTION;
 const SNAP = 'cubic-bezier(.3,1.65,.5,1)';
 root.classList.add('jcur');
 
@@ -77,7 +79,6 @@ function rumble(strong, weak, ms){
 
 // 2. Click mark + press squash
 function clickMark(x,y){
-  if(CALM) return;
   const m=document.createElement('div'); m.className='cmark'; m.style.left=x+'px'; m.style.top=y+'px';
   m.innerHTML='<b></b><i style="--r:0deg"></i><i style="--r:90deg"></i><i style="--r:180deg"></i><i style="--r:270deg"></i>';
   document.body.appendChild(m); setTimeout(()=>m.remove(),420);
@@ -85,7 +86,6 @@ function clickMark(x,y){
 const PRESSABLE='button, .cta, .play, .dochead nav a, .reel-frame, footer .mono a, .sechead a.mono, .brand';
 let pressed=null;
 function pressDown(el){
-  if(CALM) return;
   pressed=el; el._press && el._press.cancel();
   el._press=el.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(1px) scale(.95)'}],{duration:70,easing:'ease-out',fill:'forwards',composite:'add'});
 }
@@ -107,7 +107,7 @@ function markAt(el){ if(!el) return; const r=el.getBoundingClientRect(); clickMa
 
 // 3. Sparks
 function sparks(x,y,n=10,spread=1){
-  if(CALM) return;
+  if(CALM){ n=Math.ceil(n*.6); spread*=.6; }   // fewer, closer sparks with reduced motion
   for(let k=0;k<n;k++){
     const sp=document.createElement('i'), a=Math.random()*Math.PI*2, d=(20+Math.random()*40)*spread, sz=3+Math.random()*4;
     sp.className='spark'; sp.style.cssText=`left:${x}px;top:${y}px;width:${sz}px;height:${sz}px`;
@@ -121,8 +121,8 @@ const centre=el=>{ const r=el.getBoundingClientRect(); return [r.left+r.width/2,
 // achievement toast: lands with an overshoot, freezes for a beat (hit-stop), then settles; trophy pops and sparks
 function achJuice(){
   rumble(.6,.8,90); setTimeout(()=>rumble(.6,.8,90),170);
-  if(CALM) return;
-  toastEl.animate([{transform:'translateX(calc(100% + 30px))'},{transform:'translateX(-12px)',offset:.5},{transform:'translateX(-12px)',offset:.64},{transform:'translateX(0)'}],
+  // the toast's slide-in with hit-stop is larger motion; with reduced motion it just fades in
+  if(!CALM) toastEl.animate([{transform:'translateX(calc(100% + 30px))'},{transform:'translateX(-12px)',offset:.5},{transform:'translateX(-12px)',offset:.64},{transform:'translateX(0)'}],
                   {duration:600,easing:'cubic-bezier(.2,.8,.2,1)'});
   const tr=toastEl.querySelector('.trophy');
   if(tr) tr.animate([{transform:'scale(0) rotate(-40deg)'},{transform:'scale(1.8) rotate(10deg)',offset:.55},{transform:'scale(1) rotate(0)'}],
@@ -136,7 +136,7 @@ function achJuice(){
 function rollCount(){
   achBtns.forEach(b=>{
     const el=b.querySelector('b'), txt=`${got.size}/${ACH_N}`;
-    if(CALM || b.offsetParent===null){ el.textContent=txt; return; }
+    if(b.offsetParent===null){ el.textContent=txt; return; }
     el.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-7px)',opacity:0}],{duration:120,easing:'ease-in',fill:'forwards'}).onfinish=a=>{
       el.textContent=txt; a.target.cancel();
       el.animate([{transform:'translateY(7px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:260,easing:SNAP});
@@ -146,7 +146,7 @@ function rollCount(){
 
 // 5. Decode: small mono labels flick through characters before settling (never the big headings)
 function decode(el){
-  if(CALM || el._dec) return;
+  if(el._dec) return;
   const final=el.textContent, chars='0123456789#%/<>+*', n=final.length; let f=0;
   el._dec=setInterval(()=>{
     f++; el.textContent=[...final].map((c,i)=> (f>5+i*3 || c===' ') ? c : chars[Math.random()*chars.length|0]).join('');
@@ -156,7 +156,6 @@ function decode(el){
 const decIO=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ decode(en.target); decIO.unobserve(en.target); } }),{threshold:1});
 document.querySelectorAll('.sechead .num').forEach(n=>decIO.observe(n));
 function popNodes(){
-  if(CALM) return;
   document.querySelectorAll('#track .node').forEach((n,i)=>setTimeout(()=>sparks(...centre(n),5,.55),i*280+170));
 }
 
@@ -198,6 +197,31 @@ const toggleTheme = ()=> userTheme(isDark() ? 'light' : 'dark');   // controller
 document.querySelectorAll('#disp [data-m]').forEach(b=>b.onclick=()=>userTheme(b.dataset.m));
 
 // Display menu, anchored under the ◐ button
+// Motion: System (follow the OS reduce-motion setting) · Full · Reduced. The head script read the saved choice
+// before first paint; this keeps it in step when the visitor changes it.
+const motionBtns=[...document.querySelectorAll('#disp [data-mo]')], motionNote=document.getElementById('motionNote');
+const sysReduceMQ=matchMedia('(prefers-reduced-motion: reduce)');
+function applyMotion(){
+  const pref=window.MOTION_PREF;
+  window.REDUCE_MOTION = pref==='reduced' || (pref==='system' && sysReduceMQ.matches);
+  CALM=window.REDUCE_MOTION; SCROLL=CALM?'auto':'smooth';
+  root.classList.toggle('calm',CALM);
+  motionBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mo===pref)));
+  motionNote.innerHTML =
+    pref==='full'    ? 'Every animation on.' :
+    pref==='reduced' ? 'Large and constant motion off. Small feedback stays.' :
+    sysReduceMQ.matches ? 'Reduced by your system setting. Choose <i>Full</i> to see every animation.'
+                        : 'Following your system setting: every animation on.';
+}
+function setMotion(m){
+  window.MOTION_PREF=m;
+  try{ if(m==='system') localStorage.removeItem('motion'); else localStorage.setItem('motion',m); }catch(e){}
+  applyMotion();
+}
+motionBtns.forEach(b=>b.onclick=()=>setMotion(b.dataset.mo));
+sysReduceMQ.addEventListener('change',applyMotion);
+applyMotion();
+
 const disp=document.getElementById('disp'); let dispOpen=false, dispReturn=null;
 function placeDisp(){ const r=themeBtn.getBoundingClientRect(); disp.style.setProperty('--dt',(r.bottom+10)+'px'); disp.style.setProperty('--dr',Math.max(12,document.documentElement.clientWidth-r.right)+'px'); }
 function setDisp(on){
@@ -264,14 +288,14 @@ function placeCursor(snap){
   if(still){ void pBar.offsetWidth; pBar.classList.remove('pcur-snap'); pBrk.classList.remove('pcur-snap'); }
   if(first){
     work.classList.add('pcur-on'); curShown=true;
-    if(!CALM) pBrk.animate([{transform:'scale(1.14)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:SNAP});
+    pBrk.animate([{transform:'scale(1.14)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:260,easing:SNAP});
   }
 }
 new ResizeObserver(()=>{ if(curShown) placeCursor(true); }).observe(document.querySelector('table.index'));
 // pushing past the first/last project: the cursor bumps against the end, like a menu that can't go further
 function bumpCursor(d){
   rumble(.35,0,45);
-  if(CALM || !curShown) return;
+  if(!curShown) return;
   [pBar,pBrk].forEach(el=>el.animate([{transform:'translateY(0)'},{transform:`translateY(${d*7}px)`,offset:.35},{transform:'translateY(0)'}],{duration:240,easing:'ease-out',composite:'add'}));
 }
 rows.forEach((r,i)=>{
@@ -637,9 +661,9 @@ function poll(t){
 
 /* ================= console ================= */
 /* ================= drafting sheet ================= */
-// work light follows the pointer (mouse/trackpad only, off for reduced motion)
+// work light follows the pointer
 const lamp=document.getElementById('lamp');
-if(matchMedia('(hover:hover) and (pointer:fine)').matches && !window.REDUCE_MOTION){
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){   // mouse/trackpad only; a glow, not movement
   let mx=-999, my=-999, lampRaf=0;
   const paintLamp=()=>{ lampRaf=0; lamp.style.setProperty('--mx',mx+'px'); lamp.style.setProperty('--my',my+'px'); lamp.style.setProperty('--sy',scrollY+'px'); };
   addEventListener('mousemove',e=>{ mx=e.clientX; my=e.clientY; lamp.classList.add('on'); if(!lampRaf) lampRaf=requestAnimationFrame(paintLamp); },{passive:true});

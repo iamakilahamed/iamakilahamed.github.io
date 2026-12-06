@@ -25,9 +25,12 @@
     const t=localStorage.getItem('theme'); if(t) document.documentElement.dataset.theme=t;
     const pl=localStorage.getItem('pal'); if(pl) document.documentElement.dataset.pal=pl;
   }catch(e){}
-  // Motion: follows the system's "reduce motion" setting. ?motion=full forces every animation on (for previewing).
-  const forceMotion = new URLSearchParams(location.search).get('motion') === 'full';
-  window.REDUCE_MOTION = !forceMotion && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Motion: 'system' (default) follows the OS "reduce motion" setting; 'full' / 'reduced' is the visitor's
+  // choice in the Display menu. ?motion=full forces full for this visit (handy for previewing).
+  let mp='system'; try{ mp=localStorage.getItem('motion')||'system'; }catch(e){}
+  if(new URLSearchParams(location.search).get('motion')==='full') mp='full';
+  window.MOTION_PREF=mp;
+  window.REDUCE_MOTION = mp==='reduced' || (mp==='system' && matchMedia('(prefers-reduced-motion: reduce)').matches);
   if(window.REDUCE_MOTION) document.documentElement.classList.add('calm');
 </script>
 <link rel="stylesheet" href="assets/site.css">
@@ -191,6 +194,10 @@
   </fieldset>
   <fieldset><legend>Mode</legend>
     <div class="seg"><button type="button" data-m="system" aria-pressed="false">System</button><button type="button" data-m="light" aria-pressed="false">Light</button><button type="button" data-m="dark" aria-pressed="false">Dark</button></div>
+  </fieldset>
+  <fieldset><legend>Motion</legend>
+    <div class="seg"><button type="button" data-mo="system" aria-pressed="false">System</button><button type="button" data-mo="full" aria-pressed="false">Full</button><button type="button" data-mo="reduced" aria-pressed="false">Reduced</button></div>
+    <p class="disp-note" id="motionNote"></p>
   </fieldset>
 </div>
 
